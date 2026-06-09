@@ -42,4 +42,32 @@ router.get('/github/:username', async (req, res) => {
   }
 });
 
+router.get('/github/:username/repos/:repoName', async (req, res) => {
+  const { username, repoName } = req.params;
+  const cacheKey = `repo:${username}:${repoName}`;
+
+  const cached = cacheService.get(cacheKey);
+  if (cached) {
+    return res.json(cached);
+  }
+
+  try {
+    const data = await githubService.getRepoDetails(username, repoName);
+    cacheService.set(cacheKey, data);
+    res.json(data);
+  } catch (err) {
+    switch (err.type) {
+      case 'NOT_FOUND':
+        return res.status(404).json({ error: 'Repository not found', status: 404 });
+      case 'API_ERROR':
+        return res.status(err.status).json({ error: err.message, status: err.status });
+      case 'NETWORK_ERROR':
+        return res.status(502).json({ error: err.message, status: 502 });
+      default:
+        console.error('Unexpected error:', err);
+        return res.status(500).json({ error: 'Internal server error', status: 500 });
+    }
+  }
+});
+
 module.exports = router;

@@ -90,4 +90,38 @@ async function getUserAndRepos(username) {
   };
 }
 
-module.exports = { getUserAndRepos };
+async function getRepoDetails(username, repoName) {
+  try {
+    const [repo, languages] = await Promise.all([
+      octokit.rest.repos.get({ owner: username, repo: repoName }),
+      octokit.rest.repos.listLanguages({ owner: username, repo: repoName }),
+    ]);
+
+    return {
+      default_branch: repo.data.default_branch,
+      open_issues_count: repo.data.open_issues_count,
+      watchers_count: repo.data.watchers_count,
+      forks_count: repo.data.forks_count,
+      languages: languages.data,
+    };
+  } catch (err) {
+    if (err.status === 404) {
+      const notFound = new Error('Repository not found');
+      notFound.type = 'NOT_FOUND';
+      notFound.status = 404;
+      throw notFound;
+    }
+    if (err.name === 'HttpError') {
+      const apiError = new Error('GitHub API request failed');
+      apiError.type = 'API_ERROR';
+      apiError.status = err.status || 502;
+      throw apiError;
+    }
+    const networkError = new Error('GitHub API is temporarily unavailable');
+    networkError.type = 'NETWORK_ERROR';
+    networkError.status = 502;
+    throw networkError;
+  }
+}
+
+module.exports = { getUserAndRepos, getRepoDetails };

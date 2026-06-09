@@ -1,12 +1,43 @@
 import useGithub from './hooks/useGithub';
+import useRecentSearches from './hooks/useRecentSearches';
 import SearchBar from './components/SearchBar';
 import ProfileCard from './components/ProfileCard';
 import RepoList from './components/RepoList';
 import LoadingState from './components/LoadingState';
 import ErrorState from './components/ErrorState';
+import RecentSearches from './components/RecentSearches';
+import LanguageChart from './components/LanguageChart';
 
 export default function App() {
-  const { user, repos, loading, error, searchUser } = useGithub();
+  const {
+    user,
+    repos,
+    displayedRepos,
+    hasMore,
+    loading,
+    error,
+    sortKey,
+    sortOrder,
+    expandedRepoName,
+    loadingDetails,
+    searchUser,
+    setSortKey,
+    setSortOrder,
+    expandRepo,
+    collapseRepo,
+    loadMore,
+  } = useGithub();
+
+  const [recentSearches, addRecentSearch, clearRecentSearches] = useRecentSearches();
+
+  function handleSearch(username) {
+    searchUser(username);
+    addRecentSearch(username);
+  }
+
+  function handleRetry() {
+    if (user) searchUser(user.login);
+  }
 
   const hasResult = user || loading || error;
 
@@ -17,19 +48,42 @@ export default function App() {
       </header>
 
       <main className="app-main">
-        <SearchBar onSearch={searchUser} loading={loading} />
+        <SearchBar onSearch={handleSearch} loading={loading} />
+
+        <RecentSearches
+          searches={recentSearches}
+          onSelect={handleSearch}
+          onClear={clearRecentSearches}
+        />
 
         {!hasResult && (
           <p className="welcome-message">Search for a GitHub user to get started.</p>
         )}
 
-        {error && <ErrorState error={error} onRetry={() => searchUser(user?.login)} />}
+        {error && <ErrorState error={error} onRetry={handleRetry} />}
 
         {loading && <LoadingState />}
 
         {user && !loading && <ProfileCard user={user} />}
 
-        {user && !loading && <RepoList repos={repos} />}
+        {user && !loading && (
+          <RepoList
+            repos={displayedRepos}
+            allRepos={repos}
+            hasMore={hasMore}
+            sortKey={sortKey}
+            sortOrder={sortOrder}
+            onSortKeyChange={setSortKey}
+            onSortOrderChange={setSortOrder}
+            onLoadMore={loadMore}
+            expandedRepoName={expandedRepoName}
+            loadingDetails={loadingDetails}
+            onExpand={expandRepo}
+            onCollapse={collapseRepo}
+          />
+        )}
+
+        {user && !loading && <LanguageChart repos={repos} />}
       </main>
     </div>
   );
