@@ -9,7 +9,6 @@ const initialState = {
   sortKey: 'stars',
   sortOrder: 'desc',
   expandedRepoName: null,
-  expandedRepoData: null,
   loadingDetails: false,
   displayCount: 10,
 };
@@ -24,7 +23,6 @@ export default function useGithub() {
       loading: true,
       error: null,
       expandedRepoName: null,
-      expandedRepoData: null,
       displayCount: 10,
     }));
 
@@ -40,7 +38,6 @@ export default function useGithub() {
         loading: false,
         error,
         expandedRepoName: null,
-        expandedRepoData: null,
       }));
     }
   }, []);
@@ -58,7 +55,6 @@ export default function useGithub() {
     setState((prev) => ({
       ...prev,
       expandedRepoName: repoName,
-      expandedRepoData: null,
       loadingDetails: true,
       error: null,
     }));
@@ -68,7 +64,7 @@ export default function useGithub() {
         const updatedRepos = prev.repos.map((r) =>
           r.name === repoName ? { ...r, details: data, languages: data.languages } : r
         );
-        return { ...prev, repos: updatedRepos, expandedRepoData: data, loadingDetails: false };
+        return { ...prev, repos: updatedRepos, loadingDetails: false };
       });
     } catch (err) {
       setState((prev) => ({ ...prev, loadingDetails: false, error: normalizeError(err) }));
@@ -76,7 +72,7 @@ export default function useGithub() {
   }, [state.user]);
 
   const collapseRepo = useCallback(() => {
-    setState((prev) => ({ ...prev, expandedRepoName: null, expandedRepoData: null }));
+    setState((prev) => ({ ...prev, expandedRepoName: null }));
   }, []);
 
   const loadMore = useCallback(() => {
@@ -118,7 +114,6 @@ export default function useGithub() {
     sortKey: state.sortKey,
     sortOrder: state.sortOrder,
     expandedRepoName: state.expandedRepoName,
-    expandedRepoData: state.expandedRepoData,
     loadingDetails: state.loadingDetails,
     searchUser,
     setSortKey,

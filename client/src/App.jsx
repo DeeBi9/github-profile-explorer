@@ -3,10 +3,11 @@ import useRecentSearches from './hooks/useRecentSearches';
 import SearchBar from './components/SearchBar';
 import ProfileCard from './components/ProfileCard';
 import RepoList from './components/RepoList';
-import LoadingState from './components/LoadingState';
 import ErrorState from './components/ErrorState';
 import RecentSearches from './components/RecentSearches';
 import LanguageChart from './components/LanguageChart';
+import SkeletonProfile from './components/SkeletonProfile';
+import SkeletonRepoCard from './components/SkeletonRepoCard';
 
 export default function App() {
   const {
@@ -62,7 +63,14 @@ export default function App() {
 
         {error && <ErrorState error={error} onRetry={handleRetry} />}
 
-        {loading && <LoadingState />}
+        {loading && (
+          <>
+            <SkeletonProfile />
+            <SkeletonRepoCard />
+            <SkeletonRepoCard />
+            <SkeletonRepoCard />
+          </>
+        )}
 
         {user && !loading && <ProfileCard user={user} />}
 
